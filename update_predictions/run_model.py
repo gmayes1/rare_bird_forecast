@@ -2,13 +2,11 @@ import os
 from datetime import datetime
 import pandas as pd
 
-# Configuration via environment variables
-PROJECT = os.environ.get("GCP_PROJECT")  # e.g., "your-gcp-project-id"
+PROJECT = os.environ.get("GCP_PROJECT")
 DATASET = os.environ.get("BQ_DATASET", "rare_bird")
 CHECKLIST_TABLE = os.environ.get("BQ_CHECKLIST_TABLE", "checklists")
 PREDICTION_TABLE = os.environ.get("BQ_PREDICTION_TABLE", "predictions")
 
-# Comma-separated species codes
 SPECIES_LIST = os.environ.get("SPECIES_LIST", "black_swift").split(",")
 FREQ_THRESHOLD = float(os.environ.get("FREQ_THRESHOLD", "0.05"))
 
@@ -36,7 +34,6 @@ def fetch_aggregated_data(species: str) -> pd.DataFrame:
         query_parameters=[bigquery.ScalarQueryParameter("species", "STRING", species)]
     )
     df = bq_client.query(sql, job_config=job_config).to_dataframe()
-    # Compute frequency and binary rare label
     df["freq"] = df["species_count"] / df["total_checklists"]
     df["is_rare"] = df["freq"] < FREQ_THRESHOLD
     return df
@@ -53,7 +50,6 @@ def train_model(df: pd.DataFrame):
     X = df[features]
     y = df["is_rare"]
 
-    # One-hot encode month
     preproc = ColumnTransformer(
         transformers=[
             ("month", OneHotEncoder(drop="if_binary"), ["month"])
@@ -104,7 +100,7 @@ def write_to_bq(df: pd.DataFrame):
         table_id,
         job_config=bigquery.LoadJobConfig(write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE)
     )
-    job.result()  # Wait for completion
+    job.result()
 
 def main(request=None):
     all_preds = []

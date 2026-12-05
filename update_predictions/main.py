@@ -1,5 +1,3 @@
-# update_predictions/main.py
-# NOTE: run_model is imported inside the route handler to avoid delaying startup
 import os
 import logging
 from fastapi import FastAPI, HTTPException, BackgroundTasks
@@ -11,7 +9,7 @@ app = FastAPI(title="Update Predictions Service")
 async def trigger_update(bg: BackgroundTasks):
     try:
         logging.info("Triggered update_predictions via HTTP")
-        from run_model import main as run_model_main  # <== moved inside the route handler
+        from run_model import main as run_model_main
         bg.add_task(run_model_main)
         return {"status": "success", "message": "Predictions update started"}
     except Exception as exc:

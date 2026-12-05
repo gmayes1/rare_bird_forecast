@@ -4,10 +4,8 @@ import logging
 from google.cloud import bigquery
 from google.cloud import secretmanager
 
-# Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-# Initialize clients
 bq_client = bigquery.Client()
 secret_client = secretmanager.SecretManagerServiceClient()
 
@@ -16,7 +14,6 @@ def get_ebird_api_key():
     if secret_name:
         response = secret_client.access_secret_version(request={"name": secret_name})
         return response.payload.data.decode("UTF-8")
-    # Fallback to environment variable
     return os.environ.get("EBIRD_API_KEY", "")
 
 def fetch_recent_sightings(region_code="US-AZ"):
@@ -31,7 +28,7 @@ def fetch_recent_sightings(region_code="US-AZ"):
     return sightings
 
 def write_to_bigquery(data):
-    table_id = os.environ.get("BQ_TABLE_ID")  # e.g., "your-project.rare_bird.checklists"
+    table_id = os.environ.get("BQ_TABLE_ID")
     rows = [
         {
             "speciesCode": d.get("speciesCode"),

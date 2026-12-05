@@ -10,13 +10,11 @@ app = FastAPI(
     description="Serves real-time rare bird occurrence probabilities from BigQuery",
 )
 
-# Initialize BigQuery client
 BQ_CLIENT = bigquery.Client()
-PROJECT = os.environ.get("GCP_PROJECT")  # e.g., "your-gcp-project-id"
+PROJECT = os.environ.get("GCP_PROJECT")
 DATASET = os.environ.get("BQ_DATASET", "rare_bird")
 TABLE = os.environ.get("BQ_TABLE", "predictions")
 
-# API Key authentication
 API_KEY_NAME = "X-API-Key"
 API_KEY = os.environ.get("API_KEY", "")
 
@@ -41,7 +39,6 @@ async def get_predictions(
     species: str = Query(..., description="Species code, e.g., black_swift"),
     month: int = Query(..., ge=1, le=12, description="Month (1-12) filter")
 ) -> List[Dict]:
-    # Build the query to fetch from BigQuery
     table_ref = f"`{PROJECT}.{DATASET}.{TABLE}`"
     query = f"""
         SELECT

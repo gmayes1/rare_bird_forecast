@@ -8,7 +8,7 @@ description: "Cloud jobs and a JSON API for rare bird predictions. It has no int
 
 This is a set of cloud jobs and a JSON API. It has no screens.
 
-Layout follows Apple's [Human Interface Guidelines: Layout](https://developer.apple.com/design/human-interface-guidelines/layout), as revised on 9 September 2026. Read this file before changing anything people see. If it and Apple's page disagree, Apple's page wins: fix this file in the same change.
+This file takes Apple's [Human Interface Guidelines: Layout](https://developer.apple.com/design/human-interface-guidelines/layout), as revised on 9 September 2026, and settles what it means for a JSON API that a screen will show. Read it before changing anything people see. If it and Apple's page disagree, Apple's page wins: fix this file in the same change.
 
 ## The API
 
@@ -24,18 +24,25 @@ The response is the interface, so design it for the screens that will show it.
 1. Call `/predictions` for a species with results and one without.
 2. Check that a small screen could show the first result without needing the rest.
 
-## If this gets a window or a screen
+## The screen this data is for
 
-A forecast map would be the likely first case. The map fills the screen, the species and month come first, and each value has its uncertainty beside it.
+The response is already in the order a screen needs: most likely place first.
 
-Follow the Layout page in full. The rules that shape a first version:
+| Field | On a small screen | On a wide one |
+|---|---|---|
+| `species`, `month` | The title. They are what the person asked | The same, above the map |
+| `rarity_prob` | First in each row, as a percentage in words and digits | Also the map's color, with a pattern for low values |
+| `lat`, `lon` | A place name, never raw numbers | A point on the map |
+| `elevation_m` | Second line, in the person's own units | The same |
+| `habitat_type` | Second line. Left out when `null` | The same |
 
-- Start from system structures, such as `NavigationSplitView`, `TabView` or a `Form`.
-- Put the most important thing at the top, on the leading edge.
-- Choose layouts from size classes and available space, never from the device model or orientation.
-- Stay inside the safe areas. Only backgrounds run past them.
-- Use text styles so text follows Dynamic Type, and let rows stack as it grows.
-- Set controls apart from content with Liquid Glass and scroll edge effects, not solid bars.
-- On the Mac, keep controls and critical information away from the bottom of the window.
+1. **Compact width:** a list, with the map behind one button. **Regular width:** the list on the leading side and the map filling the rest.
+2. The map runs to every edge. Month and species controls float over it on Liquid Glass.
+3. A 404 means no predictions. Show it as an answer in the list's place, with the month still changeable, not as an error.
+4. There can be 1,000 results. Show the first ten and let people ask for more.
 
-Then replace this section with the real design: colors, type, spacing, components and known gaps.
+Then replace this section with the real screens and their known gaps.
+
+## Known gaps
+
+- The response has no measure of uncertainty and no date for when the model last ran, and a screen should show both.
